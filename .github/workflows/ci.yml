@@ -1,0 +1,79 @@
+name: CI & Steam Multi-OS Builds
+
+on:
+  push:
+    branches: ["main", "feat/**", "release/**"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux-test-and-build:
+    name: Tests + Linux x64 (SteamOS / Deck)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux X11 / OpenGL / ALSA headers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libx11-dev libxi-dev libgl1-mesa-dev libasound2-dev pkg-config
+      - name: Run Engine & Integration Tests
+        run: cargo test --verbose
+      - name: Build Release Binary (Linux x64)
+        run: |
+          cargo build --release
+          mkdir -p dist/linux
+          cp target/release/rule-breaker dist/linux/
+          cp steam/steam_appid.txt dist/linux/
+          ls -lh dist/linux/rule-breaker
+      - name: Upload Steam Linux Depot Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: steam-depot-linux-x64
+          path: dist/linux/
+
+  windows-build:
+    name: Windows x64 Native (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build Release Binary (Windows x64)
+        shell: bash
+        run: |
+          cargo build --release
+          mkdir -p dist/windows
+          cp target/release/rule-breaker.exe dist/windows/
+          cp steam/steam_appid.txt dist/windows/
+          ls -lh dist/windows/rule-breaker.exe
+      - name: Upload Steam Windows Depot Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: steam-depot-windows-x64
+          path: dist/windows/
+
+  macos-universal-build:
+    name: macOS Universal (.app Intel + Apple Silicon)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin,aarch64-apple-darwin
+      - name: Build Universal macOS App Bundle
+        run: |
+          MACOSX_DEPLOYMENT_TARGET=10.13 cargo build --release --target x86_64-apple-darwin
+          MACOSX_DEPLOYMENT_TARGET=11.0 cargo build --release --target aarch64-apple-darwin
+          bash steam/package_macos_app.sh
+          ditto -c -k --keepParent dist/macos/RuleBreaker.app dist/RuleBreaker-macOS-Universal.zip
+          ls -lh dist/RuleBreaker-macOS-Universal.zip
+      - name: Upload Steam macOS Depot Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: steam-depot-macos-universal
+          path: dist/RuleBreaker-macOS-Universal.zip

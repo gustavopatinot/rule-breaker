@@ -1,0 +1,11 @@
+"DepotBuildConfig"
+{
+	"DepotID" "1002"
+	"ContentRoot" "./macos/"
+	"FileMapping"
+	{
+		"LocalPath" "RuleBreaker.app/*"
+		"DepotPath" "RuleBreaker.app"
+		"recursive" "1"
+	}
+}

@@ -1,0 +1,17 @@
+"AppBuild"
+{
+	"AppID" "1000" // Replace 1000 with your assigned Steamworks AppID
+	"Desc" "RULE//BREAKER — Multi-OS Steam Release Build"
+	"BuildOutput" "./output/"
+	"ContentRoot" "../dist/"
+	"SetLive" ""
+	"Preview" "0"
+	"Local" ""
+
+	"Depots"
+	{
+		"1001" "depot_windows.vdf"
+		"1002" "depot_macos.vdf"
+		"1003" "depot_linux.vdf"
+	}
+}

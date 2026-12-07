@@ -1,0 +1,15 @@
+/target
+**/*.rs.bk
+Cargo.lock
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Local save files & Steam SDK redistributables (proprietary Valve binaries)
+savegame.json
+steam/sdk/
+steam_Initialize.log
+*.app/
+*.zip
+*.tar.gz
